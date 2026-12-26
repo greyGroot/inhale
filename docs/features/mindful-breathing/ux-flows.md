@@ -1,23 +1,23 @@
 ---
-updated_at: 2026-10-20
-status: exploratory-prototype
-source: screens/1.jpeg through screens/10.jpeg
+updated_at: 2026-12-26
+status: reconciled-with-decisions
+source: screens/1.jpeg through screens/10.jpeg, product-decisions.md, docs/idea-brief.md, docs/architecture-map.md
 ---
 
-# Mindful breathing — reconstructed user flows
+# Mindful breathing — user flows
 
-This is a screenshot-derived exploration, not an approved product specification. The user explicitly authorized bypassing the sdd-ux-flows spec prerequisite and requested an HTML mockup. No spec user stories or acceptance criteria exist; the provisional stories and checks below do not claim spec approval. Visual design lives in `prototype-glass/`, separately from this flow document.
+Reconciled with `product-decisions.md`, `docs/idea-brief.md`, and `docs/architecture-map.md`. Originally reconstructed from screenshots as an exploratory flow document; still pending a formal `spec.md` and AC map. Visual design lives in `prototype-glass/`, separately from this flow document.
 
 ## Platform and review assumptions
 
-- Confirmed product direction: mobile-first for iPhone and Android. The current artifact remains a responsive web prototype, with an outer desktop review panel. Platform direction does not yet select a native framework. App copy supports English and Ukrainian; screenshot copy is Ukrainian. The prototype includes safe-area bottom spacing, 44–48px minimum navigation/control targets and 16px inputs to avoid iPhone input zoom.
+- Confirmed product direction: mobile-first PWA installed through the browser on iPhone and Android, built with plain TypeScript, Vite, Firebase Auth, Cloud Firestore, Firebase Hosting, and Workbox. See `docs/architecture-map.md`. App copy supports English and Ukrainian; screenshot copy is Ukrainian. The prototype includes safe-area bottom spacing, 44–48px minimum navigation/control targets and 16px inputs to avoid iPhone input zoom.
 - No `docs/design-system.md`: code-mode assumptions. Size/route are unspecified; the skill default is M / standard, for documentation depth only.
 - Screenshot controls and states are evidence; transitions between static images are inferred unless otherwise stated.
-- Reference 9 shows a 1:2:1:2 ratio at 3 seconds per unit, a five-second preparation and five requested minutes plus six seconds. The prototype interprets that as rounding 300 seconds up to 306 seconds (17 complete 18-second cycles), excluding preparation.
+- Reference 9 shows a 1:2:1:2 ratio at 3 seconds per unit, a five-second preparation and five requested minutes plus six seconds. The accepted interpretation rounds 300 seconds up to 306 seconds (17 complete 18-second cycles), excluding preparation.
 - Screenshots 3–4 contain operating-system screenshot tools and volume controls. These are not app screens.
-- Pause/resume, complete-cycle duration rounding, automatic pause on hiding the tab, settings validation, a completion destination, history list and local session persistence are proposed behavior.
-- No accounts, cloud sync, real sound, notifications, achievements, dynamic breathing editor or medical outcome claims are included. Other visible navigation icons lack enough evidence to reconstruct those areas.
-- This is a direct prototype pass. Flow confirmations and a spec-based AC map remain open; no automatic document commit is made while these are unresolved.
+- Settled production scope includes Google Sign-In, separate private accounts, Cloud Firestore sync with SDK-managed offline cache for signed-in users, transient guest practice (no guest storage or import), persistent personal settings for signed-in accounts, and offline audio guidance (spoken phase cues, gentle tones, or mute).
+- Future non-MVP ideas (other breathing patterns, meditation, water/medication reminders, family monitoring UI), notifications, achievements, notes, activity heatmap, dynamic breathing editor, and medical outcome claims are out of scope for release one.
+- Note: `prototype-glass/` itself remains a local-only, silent browser UX reference using local storage; it does not implement accounts, cloud sync, or audio.
 
 ## Screen inventory
 
@@ -30,9 +30,9 @@ This is a screenshot-derived exploration, not an approved product specification.
 | SCR-05 | Breathing screen: exhale | 5 | Hold ends | Rest; pause; end |
 | SCR-06 | Breathing screen: hold after exhale | 6–7 | Exhale ends | Inhale; completion; pause; end |
 | SCR-07 | Breathing screen: paused | Inferred | Pause during preparation or practice; tab hidden | Resume same phase; end |
-| SCR-08 | Session summary/details | Metrics from 8; destination inferred | Complete session; end after practicing; history item | Begin again; history; settings |
-| SCR-09 | Timing settings | 9–10 | Ready, summary or history | Save to ready; cancel/back to entry |
-| SCR-10 | Session history, including empty state | Inferred | Sessions navigation | Session details; ready; settings |
+| SCR-08 | Session summary/details | Metrics from 8; destination inferred | Complete session; Sessions list item | Begin again; Sessions; settings |
+| SCR-09 | Timing settings | 9–10 | Ready, summary or Sessions | Save to ready; cancel/back to entry |
+| SCR-10 | Sessions list, including empty state | Inferred | Sessions navigation | Session details; ready; settings |
 
 ## Provisional story 1 — complete a guided practice
 
@@ -71,19 +71,20 @@ As a person practicing, I want to pause, extend or end without losing my place.
 flowchart TD
   A["SCR-02 through SCR-06 Current phase"]
   B["SCR-07 Paused"]
-  C["SCR-08 Partial-session summary"]
   D["SCR-01 Ready"]
+  S["Save elapsed practice if signed in"]
   Q{"Any practice time elapsed?"}
-  A -->|Pause or hide tab| B
+  A -->|Pause or leave app| B
   B -->|Resume same phase and clocks| A
   A -->|Add at least one minute as full cycles| A
-  A -->|End practice| Q
-  B -->|End practice| Q
-  Q -->|Yes| C
+  A -->|Stop practice| Q
+  B -->|Stop practice| Q
+  Q -->|Yes| S
+  S --> D
   Q -->|No - preparation only| D
 ```
 
-In words: pausing freezes the current phase and remaining session time; resume continues them. Add-minute extends the target by the smallest whole number of cycles totaling at least 60 seconds. Ending a practice records elapsed practice time and fully completed cycles. Ending during preparation returns to ready and creates no session. Navigation is disabled during practice; the prototype review controls can deliberately abandon a preview and jump elsewhere.
+In words: pausing freezes the current phase and remaining session time; resume continues them. Add-minute extends the target by the smallest whole number of cycles totaling at least 60 seconds. Stopping saves elapsed practice time and fully completed cycles to Sessions when signed in (guest practice is transient and is not saved), then resets to ready. Stopping during preparation creates no session and returns to ready. Natural completion opens the session summary. Navigation is disabled during practice; the prototype review controls can deliberately abandon a preview and jump elsewhere.
 
 ## Provisional story 3 — adjust the rhythm
 
@@ -108,24 +109,24 @@ In words: open settings from ready, summary or history. Adjust 1–30 requested 
 
 ## Provisional story 4 — review a past moment
 
-As a person building a habit, I want to revisit sessions in a simple journal.
+As a person building a habit, I want to revisit past sessions in a simple Sessions list.
 
 ```mermaid
 flowchart TD
   A["SCR-01 Ready"]
-  B["SCR-10 History"]
+  B["SCR-10 Sessions"]
   C["SCR-08 Session details"]
-  Q{"Browser storage available?"}
+  Q{"Signed in?"}
   A -->|Sessions| B
   B -->|Empty - begin first practice| A
   B -->|Select saved session| C
-  C -->|Session stored automatically| Q
-  Q -->|Yes - persist locally| C
-  Q -->|No - retain for this visit and explain| C
+  C -->|Session stored on completion or stop| Q
+  Q -->|Yes - queue in Firestore offline cache and sync| C
+  Q -->|No - guest practice is transient| B
   C -->|Sessions| B
 ```
 
-In words: open Sessions; if empty, begin a first practice. Otherwise choose a saved session and inspect date, duration, cycles, rhythm rate and cycle length. Sessions save locally; storage failure retains data for the current visit and displays that limitation. Settings reset on reload; sessions persist when storage works. Prototype summary jumps use an explicitly labeled 36-second example that is never saved.
+In words: open Sessions; if empty, begin a first practice. Otherwise choose a saved session and inspect date, duration, cycles, rhythm rate and cycle length. For signed-in accounts, sessions and personal settings persist in Cloud Firestore with SDK-managed offline caching; sessions merge without duplicates across devices and latest saved settings win. Guest practice is transient: guest sessions and settings are not persisted or imported later. (The `prototype-glass/` reference uses browser local storage for sessions and language/theme preferences, and resets timing settings on reload.) Prototype summary jumps use an explicitly labeled 36-second example that is never saved.
 
 ## Coverage ledger
 
@@ -137,7 +138,7 @@ There are no spec §5 ACs. These provisional checks make screenshot reconstructi
 | R-02 Preparation precedes practice | 2 | Story 1 / B |
 | R-03 Four distinct breathing phases loop | 3–7 | Story 1 / C–F |
 | R-04 Pause and resume preserve clocks | Controls in 2–7; behavior inferred | Story 2 / A–B |
-| R-05 Stop shows partial metrics or discards preparation | Stop in 2–7; transition inferred | Story 2 / Q |
+| R-05 Stop saves elapsed practice (when signed in) and returns to ready; discards preparation | Stop in 2–7; product-decisions.md | Story 2 / Q, S, D |
 | R-06 Add-minute extends by complete cycles | +1 in 2–7; behavior inferred | Story 2 / A self-loop |
 | R-07 Timing unit determines 1:2:1:2 rhythm | 9–10 | Story 3 / B–Q |
 | R-08 Validation and cancel preserve prior settings | Inferred | Story 3 / Q, cancel |
@@ -148,10 +149,13 @@ No backend-only stories were supplied.
 
 ## Open review decisions
 
-1. Confirm whether the default 3:6:3:6 rhythm should carry over to the new app; it is reproduced from screenshots rather than prescribed.
-2. Confirm whether early stops should save automatically and whether the 300-to-306-second interpretation is correct.
-3. English and Ukrainian are now selectable in Settings. The outer prototype review annotations remain English.
-4. Confirm whether sound, other exercise types and the remaining screenshot navigation destinations are in scope later.
+Settled in `product-decisions.md`, `docs/idea-brief.md`, and `docs/architecture-map.md` (do not reopen here): default 3:6:3:6 rhythm baseline, 300-to-306-second full-cycle rounding, Stop saving elapsed practice (when signed in) and returning to ready, English/Ukrainian selection, Sessions terminology, Google Sign-In with Cloud Firestore sync and transient guest practice, and offline spoken/tonal audio with mute.
+
+Still open for specification and device verification:
+
+1. Exact offline spoken and tonal audio cues/assets, and review on intended users' phones.
+2. Detailed account-change, offline reconnection, queued-write, and settings conflict edge cases.
+3. Keep-awake and interruption behavior on physical iPhone and Android devices, including whether the accepted screen-off fallback is needed.
 
 ## Verification and handoff
 
@@ -161,8 +165,8 @@ Executed `node --check prototype-glass/app.js`, `node prototype-glass/verify.cjs
 
 ## Browser review changes
 
-Applied the user’s review: remove notes and the duplicate header action; remove ready-screen introduction and journal eyebrow/count; retain a simple journal rather than activity tiles (later comment supersedes earlier suggestion). Timing accepts only integer or half-second units and previews calculations immediately. Settings includes English/Ukrainian language selection, saved independently from timing changes. Added verification for rejected 1.1-second values, accepted 1.5-second values, live 2.5-second calculations, language switching with draft preservation, journal simplicity and absence of notes. JavaScript syntax, state checks and whitespace validation pass; browser visual verification remains unperformed.
+Applied the user’s review: remove notes and the duplicate header action; remove ready-screen introduction and Sessions eyebrow/count; retain a simple Sessions list rather than activity tiles (later comment supersedes earlier suggestion). Timing accepts only integer or half-second units and previews calculations immediately. Settings includes English/Ukrainian language selection, saved independently from timing changes. Added verification for rejected 1.1-second values, accepted 1.5-second values, live 2.5-second calculations, language switching with draft preservation, Sessions simplicity and absence of notes. JavaScript syntax, state checks and whitespace validation pass; browser visual verification remains unperformed.
 
 ## Continuous breathing screen
 
-SCR-01 through SCR-07 are states of one mounted screen, not separate pages. The chart, heading, timer, progress bar and four duration blocks keep their positions. The bottom control row is always visible in this order: Add-minute, Play/Pause, Stop (square icon). Play begins the starting countdown, changes to pause while running, and changes back to play when paused. Its accessible label changes between Start, Pause and Resume in the selected language. Add-minute and Stop are disabled before starting. Pausing freezes the clocks and displays a faint, noninteractive pause symbol on the chart. Stop saves elapsed practice to the journal when applicable, resets the clocks, hides the chart pause symbol and stays on the ready screen with Play available. Natural completion still opens session details. The four blocks read Inhale, Hold, Exhale, Hold and highlight the active phase. Review navigation merges ready and preparation into Breathing practice. Regression checks cover persistent screen markup, pause indication and stop/reset/restart; execution of the latest checks is blocked by the host process launcher error (HRESULT 0x80070020).
+SCR-01 through SCR-07 are states of one mounted screen, not separate pages. The chart, heading, timer, progress bar and four duration blocks keep their positions. The bottom control row is always visible in this order: Add-minute, Play/Pause, Stop (square icon). Play begins the starting countdown, changes to pause while running, and changes back to play when paused. Its accessible label changes between Start, Pause and Resume in the selected language. Add-minute and Stop are disabled before starting. Pausing freezes the clocks and displays a faint, noninteractive pause symbol on the chart. Stop saves elapsed practice to Sessions (when signed in in production, or locally in the prototype), resets the clocks, hides the chart pause symbol and stays on the ready screen with Play available. Natural completion still opens session details. The four blocks read Inhale, Hold, Exhale, Hold and highlight the active phase. Review navigation merges ready and preparation into Breathing practice. Regression checks cover persistent screen markup, pause indication and stop/reset/restart; execution of the latest checks is blocked by the host process launcher error (HRESULT 0x80070020).

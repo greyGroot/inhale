@@ -24,7 +24,7 @@ The background blends pale lavender, sea-glass teal and a muted peach accent int
 
 The background blends deep plum, dark teal and muted warm charcoal into a near-black blue base. The app panel becomes smoked glass with a thin cool highlight. Text is soft off-white; secondary information is muted lavender-grey. The breathing guide uses pale lavender and subdued blue, and the phase highlight is a low-opacity violet surface. Navigation and controls remain translucent rather than switching to opaque black blocks.
 
-Light and dark use the same geometry, content hierarchy and behavior. Theme applies to the whole preview, settings inputs, journal and summary. It persists when local storage is available, defaults to light, and restores before initial paint.
+Light and dark use the same geometry, content hierarchy and behavior. Theme applies to the whole preview, settings inputs, Sessions list and summary. In the prototype reference, theme persists in local storage, defaults to light, and restores before initial paint. In production, signed-in personal settings persist and sync via Cloud Firestore.
 
 ## Breathing screen
 
@@ -38,9 +38,9 @@ The four phase cards and calculated cycle summary are centered. Their values upd
 
 Language and theme use two-segment glass controls, not native dropdown menus. Each segment is a real radio input with keyboard support. Language offers English / Українська. Theme offers Light / Dark, localized as Світла / Темна in Ukrainian. A subtle raised glass surface marks the checked segment. Both controls match the selected theme. Changes apply immediately and preserve unsaved timing drafts; timing values still use Save/Cancel.
 
-## Journal and summary
+## Sessions and summary
 
-The journal remains a simple chronological list of translucent session cards. The summary uses quiet metric tiles. No note input or activity heatmap is included.
+Sessions remains a simple chronological list of translucent session cards. The summary uses quiet metric tiles. No note input or activity heatmap is included.
 
 ## Accessibility and verification limits
 

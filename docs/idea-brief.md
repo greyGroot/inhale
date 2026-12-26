@@ -42,7 +42,7 @@ The current workaround, frequency of use and dissatisfaction with existing tools
 
 This interview does not implement or alter the prototype, select a technology stack, or produce detailed requirements. Medical outcomes are not established.
 
-**owner-reported terminology correction:** The product term is **Sessions**, not “Journal,” because the app records practices rather than notes. References to “Journal” in the existing docs and prototype are legacy terminology to reconcile during specification and later UI work; they do not introduce note-taking.
+**owner-reported terminology correction:** The product term is **Sessions**, not “Journal,” because the app records practices rather than notes. Planning docs (`product-decisions.md`, `approved-design.md`, `ux-flows.md`, `Plan Phase.md`) have been aligned to **Sessions**; the unchanged `prototype-glass/` UX reference still uses legacy wording.
 
 ## 6. Risks
 
@@ -52,8 +52,8 @@ The weakest consequential **assumption** is that the approved interaction and au
 |---|---|---|---|
 | First users, future scope, offline use, online database, Google accounts, private data, sync and audio | owner-reported | Owner's answers in the 2026-10-21 interview | Accepted product choices; not independently validated capability or demand. |
 | Approved design and session controls | source-verified | `features/mindful-breathing/product-decisions.md`; `approved-design.md`, “Breathing screen” | Existing constraints reused. Device/browser visual validation is still outstanding. |
-| Stop destination and settled saving/rounding | source-verified | `ux-flows.md`, story 2, SCR-08 and “Open review decisions,” versus `product-decisions.md` | Older flows lead Stop to partial summary and reopen settled decisions. Newer decision says save elapsed practice and return to ready. Do not reopen the decision from the old diagram. |
-| No accounts/cloud/sound; timing reset on reload | source-verified | `ux-flows.md`, “Platform and review assumptions” and story 4; `prototype-glass/README.md`; `prototype-glass/app.js`, initial settings and persistence | These describe exploratory/prototype scope. This interview explicitly adds accounts, online sync, persistent personal settings and offline audio to the intended product. |
+| Stop destination and settled saving/rounding | source-verified | `ux-flows.md`, story 2, SCR-08 and “Open review decisions,” reconciled with `product-decisions.md` | Reconciled: Stop saves elapsed practice (when signed in) and returns to ready; natural completion opens summary. Do not reopen this decision. |
+| No accounts/cloud/sound; timing reset on reload | source-verified | `ux-flows.md`, reconciled with this brief; `prototype-glass/README.md`; `prototype-glass/app.js`, initial settings and persistence | Docs now reflect accepted accounts, cloud sync, persistent personal settings and offline audio. `prototype-glass/` remains a local-only, silent browser UX reference. |
 | Existing rhythm | source-verified | `ux-flows.md`, “Platform and review assumptions”; `prototype-glass/app.js`, settings and cycleLength | Prototype defaults to 3/6/3/6 seconds, ratio 1:2:1:2. Owner's term “square” must not silently change it to equal phases; current session logic is the reused baseline. |
 | Background behavior | source-verified | `prototype-glass/app.js`, visibilitychange handler | Browser pauses on hiding the tab. This does not verify keep-awake or lifecycle behavior on phones. |
 | Runtime validation status | source-verified | `ux-flows.md`, “Verification and handoff” and “Continuous breathing screen”; `approved-design.md`, “Accessibility and verification limits” | Historical passing checks and later launcher failures describe different runs. No fresh tests or device validation were performed by this interview. |
